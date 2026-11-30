@@ -56,6 +56,10 @@ The first copy comes from `prisma/seed/agents/*.md`. `pnpm db:seed` creates an a
 
 The builder is `src/lib/agent/prompt.ts`.
 
+### The router
+
+With the **auto** agent, a small router agent reads each message and picks which agent answers. It has its own settings in `src/lib/agent/router-config.ts`, apart from the model that answers. By default it uses Haiku on Bedrock or the Claude API, with a 64-token reply cap. It can also run on a different provider than chat: set `ROUTER_PROVIDER`. See `running.md` for the variables. If the router fails, the default agent answers.
+
 ## How you use it
 
 ### In chat
@@ -120,6 +124,7 @@ Long prompts are cut to 8,000 characters per attribute before saving.
 
 | File | Job |
 |---|---|
+| `src/lib/agent/router.ts`, `router-config.ts` | Picks the agent for each message, and the router's model settings |
 | `src/lib/agent/run.ts` | Runs the agent and streams its progress into the database |
 | `src/lib/agent/tools.ts` | The tools |
 | `src/lib/agent/catalog.ts` | The tool list shown to people |

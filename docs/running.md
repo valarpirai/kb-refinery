@@ -46,6 +46,11 @@ All settings live in `.env`. The file is not committed. `.env.example` is.
 | `AWS_REGION` | `us-east-1` | Bedrock region |
 | `BEDROCK_MODEL` | `us.anthropic.claude-sonnet-4-5-20250929-v1:0` | Bedrock model or inference profile ID |
 | `BEDROCK_MAX_TOKENS`, `BEDROCK_TIMEOUT_MS` | 16000, 600000 | Output cap and per-call timeout |
+| `ROUTER_PROVIDER` | `LLM_PROVIDER` | Service that runs the router, the small agent that picks which agent answers. Set it apart from `LLM_PROVIDER` to use Haiku while chat runs on Ollama. |
+| `ROUTER_BEDROCK_MODEL` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Small model that picks the agent, on Bedrock |
+| `ROUTER_ANTHROPIC_MODEL` | `claude-haiku-5-5` | Small model that picks the agent, on the Claude API |
+| `ROUTER_OLLAMA_MODEL` | `OLLAMA_MODEL` | Router model on Ollama |
+| `ROUTER_MAX_TOKENS` | 64 | Output cap for the router on Claude |
 
 Bedrock has no structured output mode for Sonnet 4.5. The pipeline sends the JSON schema in the system prompt and checks the reply with zod. Chat embeddings still use Ollama.
 

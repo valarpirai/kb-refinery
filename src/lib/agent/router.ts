@@ -21,7 +21,7 @@ export async function routeAgent(text: string): Promise<string> {
 
   try {
     const list = agents.map((a) => `- ${a.slug}: ${a.description || "no description"}`).join("\n");
-    const router = new Agent({ name: "Router", model: makeModel(), systemPrompt: `${ROUTER_PROMPT}\n\nAgents:\n${list}`, printer: false });
+    const router = new Agent({ name: "Router", model: makeModel("router"), systemPrompt: `${ROUTER_PROMPT}\n\nAgents:\n${list}`, printer: false });
     const result = await router.invoke(text);
     const answer = String(result).toLowerCase();
     // Take the first known slug the model mentioned. Thinking models may add words around it.
