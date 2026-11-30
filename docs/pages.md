@@ -12,7 +12,7 @@ This is what each page shows and where its code lives.
 | `/articles` | Every article: search, filter, sort, pages, inline tags, bulk refine | `src/app/(app)/articles/page.tsx` |
 | `/articles/[id]` | Opens the article's analysis page (or a preview with a Refine button if it has none) | `src/app/(app)/articles/[id]/page.tsx` |
 | `/traces` | Admin only. Agent traces with filters | `src/app/(app)/traces/page.tsx` |
-| `/traces/[id]` | Admin only. One trace as a timeline | `src/app/(app)/traces/[traceId]/page.tsx` |
+| `/traces/[id]` | Admin only. One trace as a collapsible span tree, with a details pane | `src/app/(app)/traces/[traceId]/page.tsx` |
 | `/login`, `/signup` | Sign in or create an account | `src/app/(auth)/` |
 | `/import` | Upload form and import history | `src/app/(app)/import/page.tsx` |
 | `/integrations` | Connect sources, set schedules, run now | `src/app/(app)/integrations/page.tsx` |

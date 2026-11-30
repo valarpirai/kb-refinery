@@ -107,7 +107,7 @@ Admins see **Traces** in the top bar.
 
 - The list shows agent runs, newest first. Filter by time, status, tool used, minimum time and text in prompts or answers. "All traces" adds queue and worker spans.
 - **Span time by kind** shows p50, p90, p95 and p99 for each kind of span in the chosen time range. The other filters do not change it.
-- Open a trace for a timeline. Each span has a colored kind: agent run, loop cycle, model call, tool call, chat request, worker. Open a span to read the prompt, the answer or the tool input.
+- Open a trace for a span tree with a time axis. Each span has a colored kind: agent run, loop cycle, model call, tool call, chat request, worker. Its bar shows when it ran, with its time and share of the trace beside it. Use the arrow beside a span to hide or show its children. **Collapse all** and **Expand all** act on the whole tree. Click a span to read its prompt, answer or tool input in the pane on the right.
 - In chat, an agent reply shows **View trace** when you are an admin.
 
 ### How it works
