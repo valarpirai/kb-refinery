@@ -47,14 +47,7 @@ An article is unique by data source plus external id. When the data source is em
 
 ## Snapshots
 
-Each run writes three snapshots per article. They share a `version` number.
-
-Each snapshot has two scores:
-
-- `score`: the mechanical score. Code computes it. Same rules for every stage, so the three are comparable.
-- `llmScore`: the model's own rating, from the same prompt every time.
-
-The mechanical score is empty for content under 25 words.
+Each run writes three snapshots per article, all with one `version` number. Each holds a mechanical `score` and a model `llmScore`. `scoring.md` explains both.
 
 ## Enums that matter
 

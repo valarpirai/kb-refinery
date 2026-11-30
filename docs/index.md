@@ -43,4 +43,4 @@ KB Refinery reads knowledge base articles, finds what is wrong with them, and re
 
 ## Origin
 
-This app is a port of a ServiceNow AIUX app. The ServiceNow version used Now Assist for the LLM and ServiceNow tables for storage. This version uses Ollama and Postgres. The stages and the scoring rubric are the same.
+A port of a ServiceNow AIUX app. See `architecture.md` for what changed.

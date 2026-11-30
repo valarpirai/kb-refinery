@@ -2,7 +2,7 @@
 
 This is how articles and incidents get into the database.
 
-## Today: file upload
+## File upload
 
 Go to `/import`. Pick articles or incidents. Choose files. Upload.
 
@@ -40,7 +40,7 @@ CSV or JSON only. Needs `number` and `short_description`. Optional: `description
 
 ## The agent on upload
 
-On the Import page, **Let the agent refine these for me** is ticked by default for articles. When the upload brings new or changed articles, the app opens a chat conversation and hands the import to the agent. The agent starts the refine job, and you get a notification when it ends. Untick the box to skip that. Scheduled pulls do the same. See `agent.md`.
+**Let the agent refine these for me** is ticked by default for articles. When an upload brings new or changed articles, the app opens a chat and hands the import to the agent. The agent starts the refine job. Untick the box to skip it. Scheduled pulls do the same. See `agent.md`.
 
 ## Re-uploading
 
@@ -56,18 +56,9 @@ A row without an id is always created. Nothing can match it.
 
 A bad file or row does not stop the rest. The run records each problem. The page shows the first ten. The run status is `completed_with_errors`, or `failed` if nothing was usable.
 
-## Where the code is
-
-| File | Job |
-|---|---|
-| `src/lib/ingest/parsers.ts` | Turns file text into records |
-| `src/lib/ingest/import.ts` | Saves records, counts results |
-| `src/app/api/import/route.ts` | The upload endpoint |
-| `src/components/upload-form.tsx` | The upload form |
-
 ## Integrations: scheduled pulls
 
-Go to `/integrations`. Add a source. The worker pulls it on its schedule and imports with the same service as uploads.
+Go to `/integrations`. Add a source. The worker pulls it on its schedule and imports like an upload.
 
 ### Connectors
 
@@ -99,11 +90,15 @@ Each pull makes an import run, shown on the source row and in import history. A 
 - The authorization header is saved as plain text in your local database. The API never returns it. The page shows only that one is set.
 - To change a source's connection, delete it and add it again.
 
-### Where the code is
+## Where the code is
 
 | File | Job |
 |---|---|
+| `src/lib/ingest/parsers.ts` | Turns file text into records |
+| `src/lib/ingest/import.ts` | Saves records, counts results |
+| `src/app/api/import/route.ts` | The upload endpoint |
+| `src/components/upload-form.tsx` | The upload form |
 | `src/lib/ingest/connectors.ts` | Fetches a source and runs the import |
 | `src/lib/ingest/schedule.ts` | Keeps queue schedules in step with the table |
 | `src/app/api/sources/` | Create, update, delete, run now |
-| `src/app/integrations/page.tsx` | The page |
+| `src/app/integrations/page.tsx` | The integrations page |

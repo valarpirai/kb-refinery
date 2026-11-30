@@ -35,9 +35,7 @@ Browser ──> Next.js ──> Postgres <── Worker ──> Ollama, Anthropi
 
 ## Tracing
 
-Every agent run is traced. The worker starts Traceloop once. A custom exporter writes each span to the `TraceSpan` table. Nothing leaves the machine unless `TRACELOOP_API_KEY` is set.
-
-Strands emits the agent, loop, model and tool spans. The app adds three of its own with `withSpan` in `src/lib/agent/trace-span.ts`:
+Every agent run is traced into the `TraceSpan` table. Strands emits the agent, loop, model and tool spans. The app adds three of its own with `withSpan` in `src/lib/agent/trace-span.ts`:
 
 | Span | Covers |
 |---|---|
@@ -45,7 +43,7 @@ Strands emits the agent, loop, model and tool spans. The app adds three of its o
 | `kb_refinery.embed` | The Ollama embedding call. Used by chat search and by indexing. |
 | `kb_refinery.retrieve` | The vector and keyword search over chunks |
 
-`embed` and `retrieve` sit under the tool that called them, so a slow `search_knowledge` call shows where the time went. A failed call is marked as an error on its span. See `agent.md` for how to read traces.
+`embed` and `retrieve` sit under the tool that called them, so a slow `search_knowledge` call shows where the time went. A failed call marks its span as an error. `agent.md` covers where traces go and how to read them.
 
 ## Folder map
 

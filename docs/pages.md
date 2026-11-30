@@ -86,6 +86,5 @@ If a step fails, it turns red and says Failed. A panel shows the full error, a *
 - Version picker. The report always shows the latest run.
 - Before-and-after diff. The tabs show each stage side by side in time, not line by line.
 - Product word cloud. Products are a bar list.
-- Version picker on the report. It always shows the latest run.
 - Finding actions. You cannot yet mark a finding acknowledged or remediated.
 - Visual check in a real browser. Pages are tested for render and content only.

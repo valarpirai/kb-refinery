@@ -46,14 +46,8 @@ Chat search keeps one row per chunk in `Chunk`. The `embedding` column is `vecto
 ## Decide
 
 - Where Ollama and Postgres with pgvector run in production.
-- Whether production uses Ollama or the Claude API. The Claude API still needs Ollama for embeddings until item 12 is done.
+- Whether production uses Ollama or the Claude API.
 - Backups and retention for the database and the traces.
-
-## Done
-
-- Vitest is set up. `pnpm test` runs it.
-- Unit tests cover the lib modules, every API route except Better Auth's, and every component. Stage idempotency and the reconciler are tested.
-- Bugs the tests found are fixed: the tag limit check, `formatDuration`, a failed pg-boss start that was cached forever, and missing `fetch` error handling in four components.
 
 ## Already fine
 

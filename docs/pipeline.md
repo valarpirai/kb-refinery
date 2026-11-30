@@ -74,7 +74,7 @@ A worker can die mid-article: a crash, a kill, a closed laptop. The item would t
 - If the worker has tried fewer than 3 times, the item goes back to `pending`, set to resume at the stage it was on. A new queue message is sent. The next worker picks it up.
 - After 3 tries, the item is marked `failed` and the owner is notified.
 
-The timings are set with `HEARTBEAT_MS`, `HEARTBEAT_TIMEOUT_MS` and `MAX_ATTEMPTS`.
+`running.md` lists the timing settings.
 
 ### Why re-running is safe
 
@@ -86,7 +86,6 @@ The timings are set with `HEARTBEAT_MS`, `HEARTBEAT_TIMEOUT_MS` and `MAX_ATTEMPT
 Only refine jobs have heartbeats. Chat answers, agent messages and pulls do not.
 
 The code is in `src/lib/pipeline/reconcile.ts` and `worker-id.ts`.
-
 
 ## Known gaps
 

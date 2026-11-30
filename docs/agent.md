@@ -4,9 +4,9 @@ This is what the KB Refinery agent is, what it can do, and how to watch it work.
 
 ## What it is
 
-The agent is a Strands agent (the TypeScript SDK, `@strands-agents/sdk`). It runs on the model set by `LLM_PROVIDER`: your local Ollama model by default, or Claude on Bedrock or the Claude API. Ollama is reached through its OpenAI-compatible endpoint. It runs in the worker, never in the web server.
+The agent is a Strands agent (`@strands-agents/sdk`). It runs in the worker, never in the web server. The model comes from `LLM_PROVIDER`: local Ollama by default, or Claude on Bedrock or the Claude API.
 
-It is a small tool-using assistant, not a free-roaming one. It can only call the tools below.
+It is a small tool-using assistant. It can only call the tools below.
 
 ## What it can do
 
@@ -18,14 +18,13 @@ It is a small tool-using assistant, not a free-roaming one. It can only call the
 | `get_job_status` | Reports a job's status and the count per stage. |
 | `get_stats` | Reports article counts, stages, failed articles with their titles, open findings, average scores, top products. |
 | `search_articles` | Finds articles by title words. |
-
-The code is in `src/lib/agent/tools.ts`. The list shown to people is in `src/lib/agent/catalog.ts`.
+| `search_knowledge` | Searches refined article text for passages that answer a question. Returns numbered excerpts. |
 
 ## Editing the agent
 
-**Agents** in the top bar lists every agent. Open one to read it. Admins can edit it.
+**Agents** in the top bar lists every agent. Anyone can read one. Admins can edit.
 
-The prompt is made from parts: a role, rules, the tools you tick, and a note for each tool.
+The prompt has four parts:
 
 | Part | What it is |
 |---|---|
@@ -34,35 +33,29 @@ The prompt is made from parts: a role, rules, the tools you tick, and a note for
 | Tool notes | One per tool. Shown only for ticked tools. |
 | Rules | One per line. |
 
-Untick a tool and it vanishes from the tool list and its note. The model never hears of it.
+Untick a tool and it vanishes from the list and its note. The model never hears of it.
 
-The page shows a **Prompt preview** that updates as you type, before you save. When you save, the server builds the full prompt from the parts and stores it in the `Agent` table (`prompt`). The worker reads that stored text on every message and does not build it again. A saved change applies to the next message. No restart.
+The page shows a **Prompt preview** as you type. On save, the server builds the full prompt and stores it in `Agent.prompt`. The worker reads that stored text on every message and never builds it. A saved change applies to the next message. No restart.
 
 The prompt has no date. A stored prompt cannot keep one correct.
 
+The first copy of each agent comes from `prisma/seed/agents/*.md`. `pnpm db:seed` creates a missing agent and never overwrites one. To go back to the shipped copy, delete the row and seed again.
+
 ### Adding an agent
 
-Admins see **New agent** on the Agents page. Give it a name, a description and a role. You can copy the rules and tools of an existing agent, or start with none. It opens on its edit page so you can tick tools and write rules. The server makes the URL name from the title and adds a number if it is taken.
+Admins see **New agent**. Give it a name, a description and a role. Copy the rules and tools of another agent, or start empty. It opens on its edit page. The URL name comes from the title, with a number added if taken.
 
-### Choosing an agent in chat
+## Choosing the agent
 
-The chat page has no agent menu. Every chat conversation is set to **auto**, and a small router picks the agent for each message. See "The router" below. Because the router sees each agent's description, the description is what decides when an agent is used. Write it as a rule, for example "Answers questions about billing."
+The chat page has no agent menu. Every conversation is set to **auto**. A small router reads your message and each agent's description, then picks the agent. So the description is the routing rule. Write it like one: "Answers questions about billing."
 
-The router runs on every message, so one conversation can be answered by different agents. The agent that wrote a reply is saved on that reply.
+- The router runs on every message. One conversation can get replies from different agents. Each reply records its agent.
+- With fewer than two agents it skips the call and uses `refinery`. If it fails, `refinery` answers.
+- Uploads and scheduled pulls skip the router and use `refinery`.
+- If the picked agent is deleted before the message runs, the reply says so. Ask again.
+- The API accepts a fixed agent slug when a conversation starts. The chat page does not use it.
 
-Uploads and scheduled pulls skip the router and always use the `refinery` agent.
-
-If the chosen agent is deleted before the message runs, the reply says so. Ask again and the router picks from the agents that remain.
-
-The API still accepts a fixed agent slug when it starts a conversation. The chat page does not use it.
-
-The first copy comes from `prisma/seed/agents/*.md`. `pnpm db:seed` creates an agent that is missing. It never overwrites one that exists, so your edits survive a re-seed. To go back to the shipped copy, delete the row and seed again.
-
-The builder is `src/lib/agent/prompt.ts`.
-
-### The router
-
-A small router agent reads each message and the description of every agent, then picks which agent answers. With fewer than two agents it skips the call and uses the default. It has its own settings in `src/lib/agent/router-config.ts`, apart from the model that answers. By default it uses Haiku on Bedrock or the Claude API, with a 64-token reply cap. It can also run on a different provider than chat: set `ROUTER_PROVIDER`. See `running.md` for the variables. If the router fails, the default agent answers.
+The router has its own settings in `router-config.ts`. By default it runs Haiku on Bedrock or the Claude API, with a 64-token cap. `ROUTER_PROVIDER` can put it on a different provider than chat. See `running.md`.
 
 ## How you use it
 
@@ -78,16 +71,14 @@ Text streams in as the agent works. Each tool call shows as a row you can open t
 
 ### From an upload or a pull
 
-Upload articles with **Let the agent refine these for me** ticked (the default). A scheduled pull that finds new or changed articles does the same. The system opens a chat conversation titled "Upload: …" or "Pull: …" and gives the agent the import. The agent starts the refine job.
-
-When the job ends, you get a notification. See `notifications.md`.
+Both open a chat titled "Upload: …" or "Pull: …" and hand the import to the agent. The agent starts the refine job. See `ingestion.md`. When the job ends you get a notification. See `notifications.md`.
 
 ## Limits worth knowing
 
 - The agent never waits for refining. A job takes minutes. The agent starts it and says you will be told.
 - On the default 4B Ollama model it follows simple tool flows well. It can write a loose summary. Check numbers against the Home page when it matters.
-- Crawling is polite and small: same site only, up to 50 pages, one request at a time. The server fetches any URL you give it, including addresses on your network. Only people you trust should have an account.
-- A crawl reads pages as HTML. Pages built by JavaScript in the browser come back mostly empty.
+- Crawling is small: same site only, up to 50 pages, one request at a time. The server fetches any URL you give it, including addresses on your network. Give accounts only to people you trust.
+- A crawl reads plain HTML. Pages built by browser JavaScript come back mostly empty.
 
 ## Agent usage
 
@@ -97,7 +88,7 @@ When the job ends, you get a notification. See `notifications.md`.
 - Runs per day.
 - Per tool: calls, errors and average time.
 
-Admins see everyone's chats. Other users see their own. Counts come from the saved chat replies. Tokens and run time come from the stored traces. Code: `src/lib/agent/usage.ts` and `src/app/(app)/agent-usage/page.tsx`.
+Admins see everyone's chats. Other users see their own. Counts come from the saved chat replies. Tokens and run time come from the stored traces.
 
 ## Traces
 
@@ -105,9 +96,7 @@ Every agent run is traced with Traceloop (OpenLLMetry). A trace shows each model
 
 ### Where traces go
 
-By default, only into your own Postgres, in the `TraceSpan` table. Nothing leaves your machine.
-
-To also send them to Traceloop Cloud, set `TRACELOOP_API_KEY`. To send them to another OpenTelemetry backend, also set `TRACELOOP_BASE_URL`. Without the key, no export happens.
+Into your own Postgres, in `TraceSpan`. Nothing leaves your machine. To also send them to Traceloop Cloud, set `TRACELOOP_API_KEY`. For another OpenTelemetry backend, also set `TRACELOOP_BASE_URL`.
 
 ### Where to look
 
@@ -115,14 +104,14 @@ Admins see **Traces** in the top bar.
 
 - The list shows agent runs, newest first. Filter by time, status, tool used, minimum time and text in prompts or answers. "All traces" adds queue and worker spans.
 - **Span time by kind** shows p50, p90, p95 and p99 for each kind of span in the chosen time range. The other filters do not change it.
-- Open a trace for a span tree with a time axis. Each span has a colored kind: agent run, loop cycle, model call, tool call, retrieval, chat request, worker. Retrieval spans are the embedding call and the article search inside `search_knowledge`. Its bar shows when it ran, with its time and share of the trace beside it. Use the arrow beside a span to hide or show its children. **Collapse all** and **Expand all** act on the whole tree. Click a span to read its prompt, answer or tool input in the pane on the right.
+- Open a trace for a span tree with a time axis. Each span has a colored kind: agent run, loop cycle, model call, tool call, retrieval, chat request, worker. Retrieval is the embedding call and the article search inside `search_knowledge`. A bar shows when the span ran, with its time and share of the trace.
+- The arrow beside a span hides or shows its children. **Collapse all** and **Expand all** act on the whole tree.
+- Click a span to read its prompt, answer or tool input in the pane on the right.
 - In chat, an agent reply shows **View trace** when you are an admin.
 
 ### How it works
 
-`initTracing()` runs once when the worker starts. It starts Traceloop with a custom exporter that writes spans to Postgres (`src/lib/agent/trace-store.ts`). Strands emits its spans through the global OpenTelemetry API, and Traceloop collects them. Traceloop's own OpenAI instrumentation is off, because Strands already records model calls and the extra spans only duplicated them.
-
-Long prompts are cut to 8,000 characters per attribute before saving.
+`initTracing()` runs once when the worker starts. It starts Traceloop with an exporter that writes spans to Postgres. Strands emits its spans through the global OpenTelemetry API. Traceloop's own OpenAI instrumentation is off, because Strands already records model calls. `architecture.md` lists the spans the app adds. Long prompts are cut to 8,000 characters per attribute.
 
 ## Where the code is
 
@@ -132,6 +121,7 @@ Long prompts are cut to 8,000 characters per attribute before saving.
 | `src/lib/agent/run.ts` | Runs the agent and streams its progress into the database |
 | `src/lib/agent/tools.ts` | The tools |
 | `src/lib/agent/catalog.ts` | The tool list shown to people |
+| `src/lib/agent/usage.ts` | Numbers for the Agent usage page |
 | `src/lib/agent/prompt.ts` | Builds the prompt from the parts. Used on save and in the preview |
 | `src/app/(app)/agents/` | The agent list and the edit page |
 | `src/app/api/agents/route.ts` | Create an agent. Admins only |

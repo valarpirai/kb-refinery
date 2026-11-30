@@ -32,7 +32,7 @@ Running the seed again does not change an existing password. It only makes sure 
 
 ## Closing sign-up
 
-Anyone who can reach the app can create an account. To stop that, set:
+Anyone who can reach the app can create an account. To stop that, set this in `.env`:
 
 ```
 ALLOW_SIGNUP="false"
@@ -47,10 +47,6 @@ The Sign up page then returns Not Found, and the API refuses new accounts.
 - **Jobs, imports and sources** record who started them, so the right person is told when they finish.
 
 Articles, findings and scores are shared. The whole team sees one set of articles.
-
-## Secrets
-
-`BETTER_AUTH_SECRET` signs sessions. Set a long random value (`openssl rand -base64 32`). Never commit `.env`.
 
 ## Where the code is
 
