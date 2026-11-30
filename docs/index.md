@@ -13,6 +13,7 @@ KB Refinery reads knowledge base articles, finds what is wrong with them, and re
 | [pipeline.md](pipeline.md) | The stages, the LLM calls, and the queue. |
 | [metrics.md](metrics.md) | How long each refine stage takes. |
 | [scoring.md](scoring.md) | The AI-ready score: five criteria, two scorers, three stages. |
+| [eval-design.md](eval-design.md) | Plan for an eval scorer that measures chat quality. Not built. |
 | [pages.md](pages.md) | What each page shows. |
 | [agent.md](agent.md) | The agent, its tools, and its traces. |
 | [chat.md](chat.md) | Chat: talk to the agent, or compare original and refined docs. |
