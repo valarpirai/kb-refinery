@@ -8,6 +8,8 @@ export function spanLabel(name: string): string {
   if (name === "execute_agent_loop_cycle") return "Agent loop cycle";
   if (name === "chat" || name.startsWith("chat ")) return "Model call";
   if (name.startsWith("execute_tool ")) return `Tool: ${name.slice("execute_tool ".length)}`;
+  if (name === "kb_refinery.embed") return "Embed question";
+  if (name === "kb_refinery.retrieve") return "Search articles";
   if (name === "kb_refinery.agent_chat") return "Chat request";
   if (name.startsWith("process ")) return `Worker: ${name.slice(8)}`;
   if (name.startsWith("send ")) return `Queued: ${name.slice(5)}`;

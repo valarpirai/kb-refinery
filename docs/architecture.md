@@ -8,10 +8,11 @@ This is what the app is made of and how the parts talk.
 |---|---|
 | Web framework | Next.js 15, App Router, TypeScript |
 | Styling | Tailwind CSS 4 |
-| Database | PostgreSQL, local |
+| Database | PostgreSQL, local, with pgvector for chunk embeddings |
 | ORM | Prisma 6 |
 | Queue | pg-boss, stored in the same Postgres |
-| LLM | Ollama, model `qwen3:4b-thinking-2507-q4_K_M` |
+| LLM | Ollama by default, model `qwen3:4b-thinking-2507-q4_K_M`. Anthropic or Amazon Bedrock with `LLM_PROVIDER`. |
+| Embeddings | Ollama, `nomic-embed-text`. Always Ollama, whichever LLM is set. |
 | Package manager | pnpm |
 | Agent | Strands Agents SDK (TypeScript) |
 | Tracing | Traceloop (OpenLLMetry), stored in Postgres |
@@ -27,10 +28,24 @@ The app runs as two processes.
 They share one database. The web server never calls the LLM. The worker never serves a request. A slow model cannot block a page.
 
 ```
-Browser ──> Next.js ──> Postgres <── Worker ──> Ollama
+Browser ──> Next.js ──> Postgres <── Worker ──> Ollama, Anthropic or Bedrock
               │            ▲
               └─ pg-boss ──┘
 ```
+
+## Tracing
+
+Every agent run is traced. The worker starts Traceloop once. A custom exporter writes each span to the `TraceSpan` table. Nothing leaves the machine unless `TRACELOOP_API_KEY` is set.
+
+Strands emits the agent, loop, model and tool spans. The app adds three of its own with `withSpan` in `src/lib/agent/trace-span.ts`:
+
+| Span | Covers |
+|---|---|
+| `kb_refinery.agent_chat` | One chat request, from the queue message to the saved reply |
+| `kb_refinery.embed` | The Ollama embedding call. Used by chat search and by indexing. |
+| `kb_refinery.retrieve` | The vector and keyword search over chunks |
+
+`embed` and `retrieve` sit under the tool that called them, so a slow `search_knowledge` call shows where the time went. A failed call is marked as an error on its span. See `agent.md` for how to read traces.
 
 ## Folder map
 
@@ -42,7 +57,7 @@ Browser ──> Next.js ──> Postgres <── Worker ──> Ollama
 | `src/lib/queue.ts` | The shared pg-boss instance |
 | `src/lib/ingest/` | File parsers and the import service |
 | `src/lib/pipeline/` | The refine pipeline, its job runner and the reconciler |
-| `src/lib/agent/` | The agent, its tools and tracing |
+| `src/lib/agent/` | The agent, its tools, tracing and the span helper |
 | `src/lib/chat/` | Chunking, search and answers for chat |
 | `scripts/worker.ts` | Worker entry point |
 | `prisma/` | Schema, migrations, seed script and seed data |

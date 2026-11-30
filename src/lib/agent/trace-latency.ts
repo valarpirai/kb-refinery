@@ -11,7 +11,7 @@ export interface KindLatency {
   p99: number;
 }
 
-const ORDER: SpanKind[] = ["agent", "loop", "model", "tool", "request", "queue", "other"];
+const ORDER: SpanKind[] = ["agent", "loop", "model", "tool", "retrieval", "request", "queue", "other"];
 
 /**
  * How long spans take, grouped by kind, since a time.
@@ -35,6 +35,7 @@ export async function getKindLatency(since: Date): Promise<KindLatency[]> {
           WHEN name = 'execute_agent_loop_cycle' THEN 'loop'
           WHEN name LIKE 'chat %' OR name = 'chat' THEN 'model'
           WHEN name LIKE 'execute_tool %' THEN 'tool'
+          WHEN name IN ('kb_refinery.embed', 'kb_refinery.retrieve') THEN 'retrieval'
           WHEN name = 'kb_refinery.agent_chat' THEN 'request'
           WHEN name ~ '^(process|send|complete) ' THEN 'queue'
           ELSE 'other'

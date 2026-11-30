@@ -9,6 +9,8 @@ describe("spanKind", () => {
     ["chat", "model"],
     ["chat qwen3", "model"],
     ["execute_tool search_articles", "tool"],
+    ["kb_refinery.embed", "retrieval"],
+    ["kb_refinery.retrieve", "retrieval"],
     ["kb_refinery.agent_chat", "request"],
     ["process refine-article", "queue"],
     ["send agent-message", "queue"],
@@ -31,7 +33,7 @@ describe("spanKind", () => {
 
 describe("color tables", () => {
   it("defines a label and full color set for every span kind", () => {
-    for (const kind of ["agent", "loop", "model", "tool", "request", "queue", "other"] as SpanKind[]) {
+    for (const kind of ["agent", "loop", "model", "tool", "retrieval", "request", "queue", "other"] as SpanKind[]) {
       const { label, colors } = SPAN_KIND[kind];
       expect(label).toBeTruthy();
       expect(Object.keys(colors).sort()).toEqual(["border", "ring", "soft", "solid", "text"]);

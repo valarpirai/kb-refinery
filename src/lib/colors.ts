@@ -33,7 +33,7 @@ const gray = set({ solid: "bg-gray-400", soft: "bg-gray-100 text-gray-800 dark:b
 /** One color per pipeline step. Used by the pipeline view. */
 export const STAGE_COLORS = { import: slate, convert: sky, analyze: violet, enrich: amber, rewrite: pink, ready: emerald } as const;
 
-export type SpanKind = "agent" | "loop" | "model" | "tool" | "request" | "queue" | "other";
+export type SpanKind = "agent" | "loop" | "model" | "tool" | "retrieval" | "request" | "queue" | "other";
 
 /** One color per kind of trace span. Used by the Traces pages. */
 export const SPAN_KIND: Record<SpanKind, { label: string; colors: ColorSet }> = {
@@ -41,6 +41,7 @@ export const SPAN_KIND: Record<SpanKind, { label: string; colors: ColorSet }> = 
   loop: { label: "Loop cycle", colors: indigo },
   model: { label: "Model call", colors: blue },
   tool: { label: "Tool call", colors: orange },
+  retrieval: { label: "Retrieval", colors: pink },
   request: { label: "Chat request", colors: teal },
   queue: { label: "Worker / queue", colors: slate },
   other: { label: "Other", colors: gray },
@@ -56,6 +57,7 @@ export function spanKind(name: string): SpanKind {
   if (name === "execute_agent_loop_cycle") return "loop";
   if (name.startsWith("chat ") || name === "chat") return "model";
   if (name.startsWith("execute_tool ")) return "tool";
+  if (name === "kb_refinery.embed" || name === "kb_refinery.retrieve") return "retrieval";
   if (name === "kb_refinery.agent_chat") return "request";
   if (/^(process|send|complete) /.test(name)) return "queue";
   return "other";

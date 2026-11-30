@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { withSpan } from "@/lib/agent/trace-span";
 import { db } from "@/lib/db";
 import { toVectorLiteral } from "./embed";
 
@@ -55,6 +56,16 @@ export function keywordQuery(question: string): string {
  * @return up to five sources, best first, numbered from 1. Score is the cosine similarity.
  */
 export async function retrieve(variant: "original" | "refined", vector: number[], question: string, minScore = 0, tags: string[] = []): Promise<Source[]> {
+  return withSpan("kb_refinery.retrieve", { "kb.retrieve.variant": variant, "kb.retrieve.tags": tags.join(","), "kb.retrieve.min_score": minScore }, async (span) => {
+    const found = await search(variant, vector, question, minScore, tags);
+    span.setAttribute("kb.retrieve.results", found.length);
+    span.setAttribute("kb.retrieve.top_score", found.length ? Number(found[0].score.toFixed(3)) : 0);
+    return found;
+  });
+}
+
+/** The two searches and the merge behind `retrieve`. */
+async function search(variant: "original" | "refined", vector: number[], question: string, minScore: number, tags: string[]): Promise<Source[]> {
   const lit = toVectorLiteral(vector);
   const tagged = tags.length === 0 ? Prisma.empty : Prisma.sql`AND EXISTS (SELECT 1 FROM "ArticleTag" at JOIN "Tag" t ON t.id = at."tagId" WHERE at."articleId" = c."articleId" AND t.name = ANY(${tags}::text[]))`;
   const byVector = await db.$queryRaw<Row[]>`

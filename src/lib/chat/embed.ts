@@ -1,3 +1,5 @@
+import { withSpan } from "@/lib/agent/trace-span";
+
 const BASE_URL = process.env.OLLAMA_BASE_URL ?? "http://localhost:11434";
 const EMBED_MODEL = process.env.OLLAMA_EMBED_MODEL ?? "nomic-embed-text";
 
@@ -9,6 +11,15 @@ const EMBED_MODEL = process.env.OLLAMA_EMBED_MODEL ?? "nomic-embed-text";
  */
 export async function embed(texts: string[], kind: "document" | "query"): Promise<number[][]> {
   if (texts.length === 0) return [];
+  return withSpan("kb_refinery.embed", { "kb.embed.model": EMBED_MODEL, "kb.embed.kind": kind, "kb.embed.texts": texts.length }, async (span) => {
+    const vectors = await embedBatch(texts, kind);
+    span.setAttribute("kb.embed.dimensions", vectors[0]?.length ?? 0);
+    return vectors;
+  });
+}
+
+/** The Ollama call behind `embed`. */
+async function embedBatch(texts: string[], kind: "document" | "query"): Promise<number[][]> {
   const res = await fetch(`${BASE_URL}/api/embed`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

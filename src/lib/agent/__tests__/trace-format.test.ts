@@ -8,6 +8,8 @@ describe("spanLabel", () => {
     ["chat", "Model call"],
     ["chat qwen3", "Model call"],
     ["execute_tool get_stats", "Tool: get_stats"],
+    ["kb_refinery.embed", "Embed question"],
+    ["kb_refinery.retrieve", "Search articles"],
     ["kb_refinery.agent_chat", "Chat request"],
     ["process refine-article", "Worker: refine-article"],
     ["send agent-message", "Queued: agent-message"],
