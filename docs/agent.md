@@ -4,7 +4,7 @@ This is what the KB Refinery agent is, what it can do, and how to watch it work.
 
 ## What it is
 
-The agent is a Strands agent (the TypeScript SDK, `@strands-agents/sdk`). It runs on your local Ollama model through Ollama's OpenAI-compatible endpoint. It runs in the worker, never in the web server.
+The agent is a Strands agent (the TypeScript SDK, `@strands-agents/sdk`). It runs on the model set by `LLM_PROVIDER`: your local Ollama model by default, or Claude on Bedrock or the Claude API. Ollama is reached through its OpenAI-compatible endpoint. It runs in the worker, never in the web server.
 
 It is a small tool-using assistant, not a free-roaming one. It can only call the tools below.
 
@@ -46,11 +46,15 @@ Admins see **New agent** on the Agents page. Give it a name, a description and a
 
 ### Choosing an agent in chat
 
-In Agent mode the message box has an agent menu. Pick one before the first message. A conversation keeps its agent. To use another, start a new chat. The menu is locked once the conversation has messages.
+The chat page has no agent menu. Every chat conversation is set to **auto**, and a small router picks the agent for each message. See "The router" below. Because the router sees each agent's description, the description is what decides when an agent is used. Write it as a rule, for example "Answers questions about billing."
 
-Uploads and scheduled pulls always use the `refinery` agent.
+The router runs on every message, so one conversation can be answered by different agents. The agent that wrote a reply is saved on that reply.
 
-If an agent is missing when a message runs, the reply says so and you can pick another in a new chat.
+Uploads and scheduled pulls skip the router and always use the `refinery` agent.
+
+If the chosen agent is deleted before the message runs, the reply says so. Ask again and the router picks from the agents that remain.
+
+The API still accepts a fixed agent slug when it starts a conversation. The chat page does not use it.
 
 The first copy comes from `prisma/seed/agents/*.md`. `pnpm db:seed` creates an agent that is missing. It never overwrites one that exists, so your edits survive a re-seed. To go back to the shipped copy, delete the row and seed again.
 
@@ -58,7 +62,7 @@ The builder is `src/lib/agent/prompt.ts`.
 
 ### The router
 
-With the **auto** agent, a small router agent reads each message and picks which agent answers. It has its own settings in `src/lib/agent/router-config.ts`, apart from the model that answers. By default it uses Haiku on Bedrock or the Claude API, with a 64-token reply cap. It can also run on a different provider than chat: set `ROUTER_PROVIDER`. See `running.md` for the variables. If the router fails, the default agent answers.
+A small router agent reads each message and the description of every agent, then picks which agent answers. With fewer than two agents it skips the call and uses the default. It has its own settings in `src/lib/agent/router-config.ts`, apart from the model that answers. By default it uses Haiku on Bedrock or the Claude API, with a 64-token reply cap. It can also run on a different provider than chat: set `ROUTER_PROVIDER`. See `running.md` for the variables. If the router fails, the default agent answers.
 
 ## How you use it
 
@@ -81,7 +85,7 @@ When the job ends, you get a notification. See `notifications.md`.
 ## Limits worth knowing
 
 - The agent never waits for refining. A job takes minutes. The agent starts it and says you will be told.
-- It runs on a 4B model. It follows simple tool flows well. It can write a loose summary. Check numbers against the Home page when it matters.
+- On the default 4B Ollama model it follows simple tool flows well. It can write a loose summary. Check numbers against the Home page when it matters.
 - Crawling is polite and small: same site only, up to 50 pages, one request at a time. The server fetches any URL you give it, including addresses on your network. Only people you trust should have an account.
 - A crawl reads pages as HTML. Pages built by JavaScript in the browser come back mostly empty.
 
