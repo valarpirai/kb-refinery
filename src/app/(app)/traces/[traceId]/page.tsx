@@ -59,6 +59,7 @@ export default async function TracePage({ params }: { params: Promise<{ traceId:
     return {
       spanId: span.spanId,
       label: spanLabel(span.name),
+      name: span.name,
       kindLabel: kind.label,
       soft: kind.colors.soft,
       border: kind.colors.border,

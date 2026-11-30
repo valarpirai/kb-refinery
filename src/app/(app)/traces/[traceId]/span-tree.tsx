@@ -6,6 +6,8 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 export type SpanNode = {
   spanId: string;
   label: string;
+  /** Raw span name, shown in the tooltip. */
+  name: string;
   kindLabel: string;
   soft: string;
   border: string;
@@ -145,6 +147,7 @@ export function SpanTree({ roots, ticks }: { roots: SpanNode[]; ticks: Tick[] })
                       type="button"
                       onClick={() => setSelectedId(n.spanId)}
                       aria-pressed={isSelected}
+                      title={n.name === n.label ? n.label : `${n.label}\n${n.name}`}
                       className={`flex min-w-0 flex-1 items-center gap-2 border-l-4 py-2 pl-2 pr-3 text-left text-sm ${n.border}`}
                     >
                       <span className={`shrink-0 rounded px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide ${n.soft}`}>{n.kindLabel}</span>
